@@ -1,0 +1,187 @@
+{
+  "name": "Google Sheet Data Visualizer",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -32
+      ],
+      "id": "3c6693eb-2717-4c1a-a880-df5202bd0451",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8b01e12-208e-4c13-8e3b-e1baf3c0aa07",
+              "name": "type",
+              "value": "bar",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        -32
+      ],
+      "id": "008e1fbe-bd7d-46d5-9bc7-7ca0da2ce230",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "11qyvhcWnzvAAF_Zo_dt1Ka0NH0HHRbNUSAAwm341UBw",
+          "mode": "list",
+          "cachedResultName": "ecommerce-dataset-poc",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11qyvhcWnzvAAF_Zo_dt1Ka0NH0HHRbNUSAAwm341UBw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "e-commerce-kpi-dataset",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11qyvhcWnzvAAF_Zo_dt1Ka0NH0HHRbNUSAAwm341UBw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        -32
+      ],
+      "id": "17502dab-02af-43f8-a9b5-1abbb3aee11f",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Ktf4Tqw6Jnnu0lWO",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = items.map(i => i.json);\n\nconst labels = rows.map(r => r[\"Month\"]);\nconst values = rows.map(r => Number(r[\"Revenue ($)\"]));\n\nreturn [\n  {\n    json: {\n      chartData: {\n        type: $('Edit Fields').first().json.type,\n        data: {\n          labels,\n          datasets: [\n            {\n              label: \"Monthly Revenue ($)\",\n              data: values,\n              fill: false,\n              borderWidth: 2,\n              tension: 0.3,\n              pointRadius: 2\n            }\n          ]\n        },\n        options: {\n          responsive: true,\n          plugins: {\n            legend: {\n              display: true\n            }\n          },\n          scales: {\n            y: {\n              beginAtZero: false\n            },\n            x: {\n              ticks: {\n                autoSkip: true\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -32
+      ],
+      "id": "9c0cafd9-cb59-4c8d-a6ca-121858ce2b9c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://quickchart.io/chart",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chart",
+              "value": "={{ $json.chartData }}"
+            },
+            {
+              "name": "width",
+              "value": "1000"
+            },
+            {
+              "name": "height",
+              "value": "500"
+            },
+            {
+              "name": "format",
+              "value": "png"
+            },
+            {
+              "name": "backgroundColor",
+              "value": "white"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        544,
+        -32
+      ],
+      "id": "da1286b3-53fb-4ed3-b916-f364e1e7a05b",
+      "name": "HTTP Request"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

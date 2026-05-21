@@ -1,0 +1,134 @@
+{
+  "name": "Error-Handling-in-n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "error",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -368,
+        -144
+      ],
+      "id": "2e2e8548-31ec-4e50-aace-5118f151b92a",
+      "name": "Webhook",
+      "webhookId": "69bcef5e-37c8-418b-be52-ad29e0e08fd5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Write me a poem ",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -160,
+        -144
+      ],
+      "id": "6a580bf6-cabd-46f3-88d0-24a6104e2150",
+      "name": "AI Agent",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        48
+      ],
+      "id": "4b539fe7-2256-4daa-a128-a0453362197e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "XSmg0DWD9vK1Tznu",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "rahulkumar.info56@gmail.com",
+        "subject": "Error",
+        "emailType": "text",
+        "message": "=Poem: \n{{ $json.output }}",
+        "options": {
+          "senderName": "N8N"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        -144
+      ],
+      "id": "4bb10b3e-4b4e-4623-a793-03762ae3f6b3",
+      "name": "Send a message",
+      "webhookId": "05681c3e-2f1f-4d3c-8826-b09713f4d8bf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DipczlEMBqGj89kH",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
